@@ -532,27 +532,28 @@ if uploaded_file is not None:
         st.markdown(f"**{uploaded_file.type or 'audio'}**")
     st.markdown("</div>", unsafe_allow_html=True)
  
-    st.markdown("<br>", unsafe_allow_html=True)
+        st.markdown("<br>", unsafe_allow_html=True)
     analyze_clicked = st.button("🔍 Analyze Voice")
- 
+
     if analyze_clicked:
         progress = st.progress(0)
         status = st.empty()
- 
+
         try:
             result = analyze(file_bytes, status, progress)
         except Exception as e:
             status.error(f"Analysis failed: {e}")
             st.stop()
- 
+
         time.sleep(0.3)
         status.empty()
         progress.empty()
- 
+
         st.markdown('<div class="vx-section-label">Result</div>', unsafe_allow_html=True)
         color, gauge_value = render_verdict(result["combined_fake"], result["max_fake"])
- 
+
         g_col, t_col = st.columns([1, 1.6])
+
         with g_col:
             st.plotly_chart(
                 render_gauge(gauge_value, "#FF5C7A" if gauge_value >= 50 else "#47E0B0"),
@@ -564,62 +565,70 @@ if uploaded_file is not None:
                 f'(avg {result["mean_fake"]*100:.0f}%, peak segment {result["max_fake"]*100:.0f}%)</div>',
                 unsafe_allow_html=True,
             )
+
         with t_col:
-            st.plotly_chart(render_timeline(result["chunks"]), use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(
+                render_timeline(result["chunks"]),
+                use_container_width=True,
+                config={"displayModeBar": False}
+            )
+
+        # Model Comparison Analysis
         st.markdown(
-    '<div class="vx-section-label">Model Comparison Analysis</div>',
-    unsafe_allow_html=True
-)
-
-comparison_fig = render_model_comparison(result["chunks"])
-
-if comparison_fig is not None:
-    st.plotly_chart(
-        comparison_fig,
-        use_container_width=True,
-        config={"displayModeBar": False}
-    )
-else:
-    st.info(
-        "Model comparison is unavailable because "
-        "Random Forest scores were not generated."
-    )
-
-with st.expander("Technical details"):
-    if result["rf_available"]:
-        st.markdown(
-            f"**Models:** `{MODEL_ID}` (Wav2Vec2, weight {WAV2VEC_WEIGHT}) "
-            f"+ `voice_detector.pkl` (RandomForest on MFCC/spectral features, weight {RF_WEIGHT})"
+            '<div class="vx-section-label">Model Comparison Analysis</div>',
+            unsafe_allow_html=True
         )
+
+        comparison_fig = render_model_comparison(result["chunks"])
+
+        if comparison_fig is not None:
+            st.plotly_chart(
+                comparison_fig,
+                use_container_width=True,
+                config={"displayModeBar": False}
+            )
+        else:
+            st.info(
+                "Model comparison is unavailable because "
+                "Random Forest scores were not generated."
+            )
+
+        # Technical Details
+        with st.expander("Technical details"):
+            if result["rf_available"]:
+                st.markdown(
+                    f"**Models:** `{MODEL_ID}` (Wav2Vec2, weight {WAV2VEC_WEIGHT}) "
+                    f"+ `voice_detector.pkl` (RandomForest on MFCC/spectral features, weight {RF_WEIGHT})"
+                )
+            else:
+                st.markdown(
+                    f"**Model:** `{MODEL_ID}` (Wav2Vec2 only — `voice_detector.pkl` not found next to the app, "
+                    f"so the classical model is skipped)"
+                )
+
+            st.markdown(
+                f"**Sample rate:** {SAMPLE_RATE} Hz &nbsp;|&nbsp; **Segment length:** {CHUNK_SECONDS}s"
+            )
+            st.markdown(
+                f"**Decoded duration:** {result['duration']:.2f}s &nbsp;|&nbsp; **Signal RMS:** {result['rms']:.4f}"
+            )
+            st.markdown(
+                f"**Avg synthetic:** {result['mean_fake']*100:.1f}% &nbsp;|&nbsp; "
+                f"**Peak segment:** {result['max_fake']*100:.1f}% &nbsp;|&nbsp; "
+                f"**Weighted score:** {result['combined_fake']*100:.1f}%"
+            )
+            st.markdown("**Per-segment scores (ensemble | Wav2Vec2 | RandomForest):**")
+
+            for c in result["chunks"]:
+                rf_txt = f"{c['rf_fake']*100:.1f}%" if c["rf_fake"] is not None else "n/a"
+                st.markdown(
+                    f'<span class="mono vx-muted">t={c["time"]:.1f}s → ensemble {c["fake"]*100:.1f}% '
+                    f'&nbsp;|&nbsp; wav2vec2 {c["dl_fake"]*100:.1f}% &nbsp;|&nbsp; rf {rf_txt}</span>',
+                    unsafe_allow_html=True,
+                )
+
     else:
-        st.markdown(
-            f"**Model:** `{MODEL_ID}` (Wav2Vec2 only — `voice_detector.pkl` not found next to the app, "
-            f"so the classical model is skipped)"
-        )
-
-    st.markdown(
-        f"**Sample rate:** {SAMPLE_RATE} Hz &nbsp;|&nbsp; **Segment length:** {CHUNK_SECONDS}s"
-    )
-    st.markdown(
-        f"**Decoded duration:** {result['duration']:.2f}s &nbsp;|&nbsp; **Signal RMS:** {result['rms']:.4f}"
-    )
-    st.markdown(
-        f"**Avg synthetic:** {result['mean_fake']*100:.1f}% &nbsp;|&nbsp; "
-        f"**Peak segment:** {result['max_fake']*100:.1f}% &nbsp;|&nbsp; "
-        f"**Weighted score:** {result['combined_fake']*100:.1f}%"
-    )
-    st.markdown("**Per-segment scores (ensemble | Wav2Vec2 | RandomForest):**")
-
-    for c in result["chunks"]:
-        rf_txt = f"{c['rf_fake']*100:.1f}%" if c["rf_fake"] is not None else "n/a"
-        st.markdown(
-            f'<span class="mono vx-muted">t={c["time"]:.1f}s → ensemble {c["fake"]*100:.1f}% '
-            f'&nbsp;|&nbsp; wav2vec2 {c["dl_fake"]*100:.1f}% &nbsp;|&nbsp; rf {rf_txt}</span>',
-            unsafe_allow_html=True,
-        )
-
-else:
-    st.markdown("<br>", unsafe_allow_html=True)
-    st.info("👆 Upload an audio file to begin analysis.")
+        st.markdown("<br>", unsafe_allow_html=True)
+        st.info("👆 Upload an audio file to begin analysis.")
 
 footer()
