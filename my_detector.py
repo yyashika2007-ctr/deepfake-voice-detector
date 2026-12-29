@@ -573,38 +573,13 @@ if uploaded_file is not None:
                 config={"displayModeBar": False}
             )
 
-        # Model Comparison Analysis
-        st.markdown(
-            '<div class="vx-section-label">Model Comparison Analysis</div>',
-            unsafe_allow_html=True
-        )
-
-        comparison_fig = render_model_comparison(result["chunks"])
-
-        if comparison_fig is not None:
-            st.plotly_chart(
-                comparison_fig,
-                use_container_width=True,
-                config={"displayModeBar": False}
-            )
-        else:
-            st.info(
-                "Model comparison is unavailable because "
-                "Random Forest scores were not generated."
-            )
+       
 
         # Technical Details
         with st.expander("Technical details"):
-            if result["rf_available"]:
-                st.markdown(
-                    f"**Models:** `{MODEL_ID}` (Wav2Vec2, weight {WAV2VEC_WEIGHT}) "
-                    f"+ `voice_detector.pkl` (RandomForest on MFCC/spectral features, weight {RF_WEIGHT})"
-                )
-            else:
-                st.markdown(
-                    f"**Model:** `{MODEL_ID}` (Wav2Vec2 only — `voice_detector.pkl` not found next to the app, "
-                    f"so the classical model is skipped)"
-                )
+           st.markdown(
+    f"**Model:** `{MODEL_ID}` (Wav2Vec2)"
+)
 
             st.markdown(
                 f"**Sample rate:** {SAMPLE_RATE} Hz &nbsp;|&nbsp; **Segment length:** {CHUNK_SECONDS}s"
