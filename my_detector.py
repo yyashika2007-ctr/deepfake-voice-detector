@@ -566,7 +566,24 @@ if uploaded_file is not None:
             )
         with t_col:
             st.plotly_chart(render_timeline(result["chunks"]), use_container_width=True, config={"displayModeBar": False})
- 
+        st.markdown(
+    '<div class="vx-section-label">Model Comparison Analysis</div>',
+    unsafe_allow_html=True
+)
+
+comparison_fig = render_model_comparison(result["chunks"])
+
+if comparison_fig is not None:
+    st.plotly_chart(
+        comparison_fig,
+        use_container_width=True,
+        config={"displayModeBar": False}
+    )
+else:
+    st.info(
+        "Model comparison is unavailable because "
+        "Random Forest scores were not generated."
+    )
         with st.expander("Technical details"):
             if result["rf_available"]:
                 st.markdown(
