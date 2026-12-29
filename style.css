@@ -144,6 +144,19 @@ h1,h2,h3,h4{
 [data-testid="stFileUploader"] section small{
     color: var(--text-muted);
 }
+/* Fix upload instructions text visibility */
+[data-testid="stFileUploader"] section,
+[data-testid="stFileUploader"] section *,
+[data-testid="stFileUploaderDropzone"] * {
+    color: var(--text-muted) !important;
+    opacity: 1 !important;
+}
+
+/* Keep Browse files button text dark */
+[data-testid="stFileUploader"] button,
+[data-testid="stFileUploader"] button * {
+    color: #0A0E17 !important;
+}
 /* "Browse files" button — forced white so it stays visible on the dark card */
 [data-testid="stFileUploader"] button{
     background: #FFFFFF !important;
