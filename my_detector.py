@@ -584,15 +584,15 @@ if uploaded_file is not None:
            st.markdown(
                 f"**Sample rate:** {SAMPLE_RATE} Hz &nbsp;|&nbsp; **Segment length:** {CHUNK_SECONDS}s"
             )
-            st.markdown(
+           st.markdown(
                 f"**Decoded duration:** {result['duration']:.2f}s &nbsp;|&nbsp; **Signal RMS:** {result['rms']:.4f}"
             )
-            st.markdown(
+           st.markdown(
                 f"**Avg synthetic:** {result['mean_fake']*100:.1f}% &nbsp;|&nbsp; "
                 f"**Peak segment:** {result['max_fake']*100:.1f}% &nbsp;|&nbsp; "
                 f"**Weighted score:** {result['combined_fake']*100:.1f}%"
             )
-            st.markdown("**Per-segment scores (ensemble | Wav2Vec2 | RandomForest):**")
+           st.markdown("**Per-segment scores (ensemble | Wav2Vec2 | RandomForest):**")
 
             for c in result["chunks"]:
                 rf_txt = f"{c['rf_fake']*100:.1f}%" if c["rf_fake"] is not None else "n/a"
