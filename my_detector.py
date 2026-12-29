@@ -581,7 +581,7 @@ if uploaded_file is not None:
     f"**Model:** `{MODEL_ID}` (Wav2Vec2)"
 )
 
-            st.markdown(
+           st.markdown(
                 f"**Sample rate:** {SAMPLE_RATE} Hz &nbsp;|&nbsp; **Segment length:** {CHUNK_SECONDS}s"
             )
             st.markdown(
