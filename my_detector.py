@@ -394,7 +394,68 @@ def render_timeline(chunks, chunk_seconds=CHUNK_SECONDS):
     )
     return fig
  
- 
+def render_model_comparison(chunks):
+
+    valid_chunks = [
+        c for c in chunks
+        if c["rf_fake"] is not None
+    ]
+
+    if not valid_chunks:
+        return None
+
+    segments = [
+        f"Segment {i+1}"
+        for i in range(len(valid_chunks))
+    ]
+
+    wav2vec_scores = [
+        c["dl_fake"] * 100 for c in valid_chunks
+    ]
+
+    rf_scores = [
+        c["rf_fake"] * 100 for c in valid_chunks
+    ]
+
+    fig = go.Figure()
+
+    fig.add_trace(go.Bar(
+        x=segments,
+        y=wav2vec_scores,
+        name="Wav2Vec2",
+        marker_color="#8B7CF6"
+    ))
+
+    fig.add_trace(go.Bar(
+        x=segments,
+        y=rf_scores,
+        name="Random Forest",
+        marker_color="#47E0B0"
+    ))
+
+    fig.update_layout(
+        title="Model-wise Synthetic Probability",
+        barmode="group",
+        height=350,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#E9EDF7"),
+        yaxis=dict(
+            title="Synthetic Probability (%)",
+            range=[0, 100],
+            gridcolor="#232C44"
+        ),
+        xaxis=dict(
+            title="Audio Segments"
+        ),
+        legend=dict(
+            orientation="h",
+            y=1.12
+        )
+    )
+
+    return fig
+
 def render_verdict(combined_fake: float, max_fake: float):
     fake_pct = combined_fake * 100
     real_pct = 100 - fake_pct
