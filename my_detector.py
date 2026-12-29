@@ -584,36 +584,42 @@ else:
         "Model comparison is unavailable because "
         "Random Forest scores were not generated."
     )
-        with st.expander("Technical details"):
-            if result["rf_available"]:
-                st.markdown(
-                    f"**Models:** `{MODEL_ID}` (Wav2Vec2, weight {WAV2VEC_WEIGHT}) "
-                    f"+ `voice_detector.pkl` (RandomForest on MFCC/spectral features, weight {RF_WEIGHT})"
-                )
-            else:
-                st.markdown(
-                    f"**Model:** `{MODEL_ID}` (Wav2Vec2 only — `voice_detector.pkl` not found next to the app, "
-                    f"so the classical model is skipped)"
-                )
-            st.markdown(f"**Sample rate:** {SAMPLE_RATE} Hz &nbsp;|&nbsp; **Segment length:** {CHUNK_SECONDS}s")
-            st.markdown(f"**Decoded duration:** {result['duration']:.2f}s &nbsp;|&nbsp; **Signal RMS:** {result['rms']:.4f}")
-            st.markdown(
-                f"**Avg synthetic:** {result['mean_fake']*100:.1f}% &nbsp;|&nbsp; "
-                f"**Peak segment:** {result['max_fake']*100:.1f}% &nbsp;|&nbsp; "
-                f"**Weighted score:** {result['combined_fake']*100:.1f}%"
-            )
-            st.markdown("**Per-segment scores (ensemble &nbsp;|&nbsp; Wav2Vec2 &nbsp;|&nbsp; RandomForest):**")
-            for c in result["chunks"]:
-                rf_txt = f"{c['rf_fake']*100:.1f}%" if c["rf_fake"] is not None else "n/a"
-                st.markdown(
-                    f'<span class="mono vx-muted">t={c["time"]:.1f}s → ensemble {c["fake"]*100:.1f}% '
-                    f'&nbsp;|&nbsp; wav2vec2 {c["dl_fake"]*100:.1f}% &nbsp;|&nbsp; rf {rf_txt}</span>',
-                    unsafe_allow_html=True,
-                )
- 
+
+with st.expander("Technical details"):
+    if result["rf_available"]:
+        st.markdown(
+            f"**Models:** `{MODEL_ID}` (Wav2Vec2, weight {WAV2VEC_WEIGHT}) "
+            f"+ `voice_detector.pkl` (RandomForest on MFCC/spectral features, weight {RF_WEIGHT})"
+        )
+    else:
+        st.markdown(
+            f"**Model:** `{MODEL_ID}` (Wav2Vec2 only — `voice_detector.pkl` not found next to the app, "
+            f"so the classical model is skipped)"
+        )
+
+    st.markdown(
+        f"**Sample rate:** {SAMPLE_RATE} Hz &nbsp;|&nbsp; **Segment length:** {CHUNK_SECONDS}s"
+    )
+    st.markdown(
+        f"**Decoded duration:** {result['duration']:.2f}s &nbsp;|&nbsp; **Signal RMS:** {result['rms']:.4f}"
+    )
+    st.markdown(
+        f"**Avg synthetic:** {result['mean_fake']*100:.1f}% &nbsp;|&nbsp; "
+        f"**Peak segment:** {result['max_fake']*100:.1f}% &nbsp;|&nbsp; "
+        f"**Weighted score:** {result['combined_fake']*100:.1f}%"
+    )
+    st.markdown("**Per-segment scores (ensemble | Wav2Vec2 | RandomForest):**")
+
+    for c in result["chunks"]:
+        rf_txt = f"{c['rf_fake']*100:.1f}%" if c["rf_fake"] is not None else "n/a"
+        st.markdown(
+            f'<span class="mono vx-muted">t={c["time"]:.1f}s → ensemble {c["fake"]*100:.1f}% '
+            f'&nbsp;|&nbsp; wav2vec2 {c["dl_fake"]*100:.1f}% &nbsp;|&nbsp; rf {rf_txt}</span>',
+            unsafe_allow_html=True,
+        )
+
 else:
     st.markdown("<br>", unsafe_allow_html=True)
     st.info("👆 Upload an audio file to begin analysis.")
- 
+
 footer()
- 
