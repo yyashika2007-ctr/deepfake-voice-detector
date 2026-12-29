@@ -532,7 +532,7 @@ if uploaded_file is not None:
         st.markdown(f"**{uploaded_file.type or 'audio'}**")
     st.markdown("</div>", unsafe_allow_html=True)
  
-        st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("<br>", unsafe_allow_html=True)
     analyze_clicked = st.button("🔍 Analyze Voice")
 
     if analyze_clicked:
