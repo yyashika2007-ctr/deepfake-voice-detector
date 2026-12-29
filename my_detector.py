@@ -594,7 +594,7 @@ if uploaded_file is not None:
             )
            st.markdown("**Per-segment scores (ensemble | Wav2Vec2 | RandomForest):**")
 
-            for c in result["chunks"]:
+           for c in result["chunks"]:
                 rf_txt = f"{c['rf_fake']*100:.1f}%" if c["rf_fake"] is not None else "n/a"
                 st.markdown(
                     f'<span class="mono vx-muted">t={c["time"]:.1f}s → ensemble {c["fake"]*100:.1f}% '
